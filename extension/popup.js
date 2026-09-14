@@ -327,8 +327,15 @@
 
     if (exportFirst) {
       setStatus('Exporting playlist data...', 'info');
-      await sendMessage('exportPlaylist');
-      await new Promise((r) => setTimeout(r, 500));
+      const exportResult = await sendMessage('exportPlaylist');
+      // Abort if the export did not succeed. Clearing the playlist is destructive
+      // and cannot be undone, so removing everything after a failed export would
+      // permanently destroy the very data the user asked to back up first.
+      if (!exportResult?.success) {
+        hideStopButton();
+        setStatus(exportResult?.error || 'Export failed — nothing was removed. Check the page and try again.', 'error');
+        return;
+      }
     }
 
     setStatus('Removing all videos...', 'info');
