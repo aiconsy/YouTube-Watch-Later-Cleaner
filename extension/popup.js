@@ -147,8 +147,26 @@
       });
       return response;
     } catch (error) {
-      console.error('Failed to send message:', error);
+      // Log at warn, not error: the overwhelmingly common cause is benign — the
+      // content script is not present on this tab (extension just installed or
+      // reloaded and the page was never refreshed), which is not a crash.
+      console.warn(`Message "${action}" not delivered:`, error?.message || error);
       return null;
+    }
+  }
+
+  /**
+   * Probe whether the content script is actually reachable on the current tab.
+   * Without this the popup renders "0 videos" with no explanation when the
+   * content script is missing, which reads as a broken extension.
+   */
+  async function contentScriptReachable() {
+    if (!currentTabId) return false;
+    try {
+      await chrome.tabs.sendMessage(currentTabId, { action: 'ping' });
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -223,6 +241,15 @@
         }
       });
       messageListenerAdded = true;
+    }
+
+    // If the content script is not reachable the page predates the extension
+    // install/reload. Say so instead of silently showing an empty playlist.
+    if (!(await contentScriptReachable())) {
+      setStatus('Please reload the YouTube playlist page, then reopen this popup.', 'error');
+      setButtonsDisabled(true);
+      elements.exportPlaylist.disabled = true;
+      return;
     }
 
     // Get stats from content script

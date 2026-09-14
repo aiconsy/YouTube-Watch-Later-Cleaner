@@ -610,6 +610,13 @@
         sendResponse({ totalVideos: getPlaylistItems().length });
         return false;
 
+      // Reachability probe for the popup. Answers synchronously so a missing
+      // content script is distinguishable from a content script that is present
+      // but slow to respond.
+      case 'ping':
+        sendResponse({ pong: true });
+        return false;
+
       default:
         sendResponse({ error: 'Unknown action' });
         return false;
