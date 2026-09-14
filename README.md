@@ -1,4 +1,5 @@
 # YouTube Watch Later Cleaner
+Built with: DeepSeek V4 Pro via Reasonix on May 2026
 
 Clean up your YouTube **Watch Later** playlist — remove watched, old, or all videos with one click. Export before clearing. Multi-language support.
 
@@ -95,5 +96,3 @@ No build step, no dependencies. Edit files in `extension/` and reload the extens
 MIT — see `LICENSE`.
 
 ---
-
-Built with: DeepSeek V4 Pro via Reasonix on May 2026
