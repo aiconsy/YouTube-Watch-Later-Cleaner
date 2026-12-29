@@ -440,80 +440,12 @@
       return { success: false, error: 'Operation already in progress' };
     }
 
-    // Note: YouTube doesn't show "added date" in playlist view reliably.
-    // This function removes individual videos from the bottom of the list
-    // (oldest first) up to an estimated count. We attempt by removing from
-    // the end of the list, assuming oldest items are at the bottom.
-    // This is best-effort since YouTube's API doesn't expose add-dates via DOM.
+    // YouTube's playlist DOM does not expose when an item was added. List
+    // position is not a reliable proxy, so never perform irreversible removal
+    // based on a guessed age.
+    sendError('Age-based removal is unavailable because YouTube does not expose reliable added dates. No videos were removed.');
+    return { success: false, error: 'Age-based removal is unavailable; no videos were removed.' };
 
-    state.inProgress = true;
-    state.shouldStop = false;
-    state.removed = 0;
-    state.startTime = Date.now();
-
-    try {
-      // First scroll to load all items
-      let lastCount = 0;
-      let scrollAttempts = 0;
-      while (scrollAttempts < 15) {
-        const items = getPlaylistItems();
-        if (items.length === lastCount) {
-          scrollAttempts++;
-        } else {
-          lastCount = items.length;
-          scrollAttempts = 0;
-        }
-        window.scrollBy(0, CONFIG.scroll.distance);
-        await sleep(CONFIG.delays.afterScroll);
-      }
-
-      const allItems = getPlaylistItems();
-      state.total = allItems.length;
-
-      // Estimate: if user has 500 videos and says "older than 90 days",
-      // with 365 days in a year, roughly 90/365 of the playlist is "old"
-      // This is approximate — we remove from the bottom (oldest) of the list
-      const estimatedOldCount = Math.max(1, Math.round(allItems.length * (days / 365)));
-
-      // Remove from the end of the list (oldest items)
-      for (let i = 0; i < estimatedOldCount && !state.shouldStop; i++) {
-        const items = getPlaylistItems();
-        state.total = items.length;
-
-        if (items.length === 0) break;
-
-        // Remove the last item (oldest — YouTube sorts newest first)
-        const lastIndex = items.length - 1;
-        const success = await removeVideoAtIndex(lastIndex);
-
-        if (success) {
-          state.removed++;
-          sendProgress();
-          await sleep(CONFIG.delays.afterRemove);
-        } else {
-          break;
-        }
-
-        // Batch pause
-        if (state.removed % CONFIG.delays.batchSize === 0) {
-          await sleep(CONFIG.delays.batchPause);
-        }
-      }
-
-      if (state.shouldStop) {
-        sendStopped();
-      } else {
-        sendComplete(`Removed ${state.removed} older videos (estimated)`);
-      }
-
-      resetState();
-      return { success: true };
-    } catch (error) {
-      console.error('Error removing old videos:', error);
-      sendError('An error occurred while removing old videos');
-      resetState();
-      return { success: false, error: error.message };
-    }
   }
 
   // ===== Export playlist data =====
