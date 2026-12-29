@@ -1,0 +1,12 @@
+{
+  "name": "youtube-watch-later-cleaner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tests and packaging for the Manifest V3 extension in extension/.",
+  "scripts": {
+    "test": "node --test",
+    "lint": "node scripts/lint.mjs",
+    "build": "node scripts/package.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

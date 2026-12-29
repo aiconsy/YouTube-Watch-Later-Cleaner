@@ -23,9 +23,6 @@
     "activeTab",
     "storage"
   ],
-  "host_permissions": [
-    "https://www.youtube.com/*"
-  ],
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/playlist*"],

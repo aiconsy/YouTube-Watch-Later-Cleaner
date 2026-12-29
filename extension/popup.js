@@ -283,9 +283,10 @@
     }
   });
 
-  // Remove older than — show filter
+  // Age-based removal cannot be safe without a trustworthy added date from
+  // YouTube. Keep the control visible, but explain why it won't run.
   elements.removeOld.addEventListener('click', () => {
-    showAgeFilter();
+    setStatus('Age-based removal is unavailable because YouTube does not expose reliable added dates. No videos were removed.', 'error');
   });
 
   elements.cancelAgeRemove.addEventListener('click', () => {
