@@ -256,6 +256,7 @@
 
   // ===== Core removal operations =====
   async function removeVideoAtIndex(index, retryCount = 0) {
+    if (state.shouldStop) return false;
     const items = getPlaylistItems();
     if (index >= items.length) return false;
 
@@ -274,6 +275,7 @@
           CONFIG.retries.backoffMax
         );
         await sleep(delay);
+        if (state.shouldStop) return false;
 
         // Try scrolling and retrying
         if (retryCount === 1) {
@@ -292,10 +294,18 @@
     if (!clicked) return false;
 
     await sleep(CONFIG.delays.afterMenuOpen);
+    if (state.shouldStop) {
+      await closeAnyOpenMenu();
+      return false;
+    }
 
     // Wait for menu to appear
     await waitForElement(SELECTORS.menuPopup, 2000);
     await sleep(CONFIG.delays.escapeWait);
+    if (state.shouldStop) {
+      await closeAnyOpenMenu();
+      return false;
+    }
 
     // Find and click the remove option
     const removed = await findAndClickMenuItem(MENU_TEXT.remove);
