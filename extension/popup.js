@@ -14,6 +14,7 @@
     cancelAgeRemove: document.getElementById('cancel-age-remove'),
     removeAll: document.getElementById('remove-all'),
     confirmAll: document.getElementById('confirm-all'),
+    confirmTitle: document.getElementById('confirm-title'),
     confirmAllYes: document.getElementById('confirm-all-yes'),
     confirmAllNo: document.getElementById('confirm-all-no'),
     exportFirst: document.getElementById('export-first'),
@@ -96,6 +97,11 @@
   }
 
   function showConfirmDialog() {
+    const loadedCount = Number(elements.statTotal.textContent);
+    const countNote = Number.isFinite(loadedCount)
+      ? ` ${loadedCount} video(s) are currently loaded in the page; the playlist may contain more.`
+      : ' The loaded count is unavailable, and the playlist may contain more videos.';
+    elements.confirmTitle.textContent = `This will remove all videos from your Watch Later playlist.${countNote} This cannot be undone.`;
     elements.confirmAll.classList.remove('hidden');
     elements.removeAll.classList.add('hidden');
   }
