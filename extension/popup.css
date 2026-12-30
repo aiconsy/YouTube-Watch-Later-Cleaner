@@ -274,56 +274,6 @@ body {
   font-size: 12px;
 }
 
-/* ===== Age Filter ===== */
-.age-filter {
-  background: var(--bg-secondary);
-  border: 1px solid var(--bg-tertiary);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
-  margin-top: 2px;
-  animation: slideDown 0.15s ease;
-}
-
-.age-filter label {
-  display: block;
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-bottom: 6px;
-}
-
-.age-input-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.age-input-row input {
-  width: 60px;
-  padding: 4px 8px;
-  background: var(--bg-primary);
-  border: 1px solid var(--bg-tertiary);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 13px;
-  font-family: var(--font-stack);
-  text-align: center;
-}
-
-.age-input-row input:focus {
-  outline: 2px solid var(--accent-blue);
-  border-color: transparent;
-}
-
-.age-input-row span {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.age-filter .btn {
-  margin-top: 4px;
-}
-
 /* ===== Confirm Dialog ===== */
 .confirm-dialog {
   background: var(--bg-secondary);

@@ -445,19 +445,6 @@
     }
   }
 
-  async function removeOlderThan(days) {
-    if (state.inProgress) {
-      return { success: false, error: 'Operation already in progress' };
-    }
-
-    // YouTube's playlist DOM does not expose when an item was added. List
-    // position is not a reliable proxy, so never perform irreversible removal
-    // based on a guessed age.
-    sendError('Age-based removal is unavailable because YouTube does not expose reliable added dates. No videos were removed.');
-    return { success: false, error: 'Age-based removal is unavailable; no videos were removed.' };
-
-  }
-
   // ===== Export playlist data =====
   async function exportPlaylist() {
     // First scroll to load all items
@@ -529,10 +516,6 @@
 
       case 'removeAll':
         removeAllVideos().then(sendResponse);
-        return true;
-
-      case 'removeOlderThan':
-        removeOlderThan(message.days).then(sendResponse);
         return true;
 
       case 'exportPlaylist':

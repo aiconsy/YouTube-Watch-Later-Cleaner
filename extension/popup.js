@@ -7,11 +7,6 @@
     notOnPlaylist: document.getElementById('not-on-playlist'),
     controls: document.getElementById('controls'),
     removeWatched: document.getElementById('remove-watched'),
-    removeOld: document.getElementById('remove-old'),
-    ageFilter: document.getElementById('age-filter'),
-    ageDays: document.getElementById('age-days'),
-    confirmAgeRemove: document.getElementById('confirm-age-remove'),
-    cancelAgeRemove: document.getElementById('cancel-age-remove'),
     removeAll: document.getElementById('remove-all'),
     confirmAll: document.getElementById('confirm-all'),
     confirmTitle: document.getElementById('confirm-title'),
@@ -79,7 +74,6 @@
 
   function setButtonsDisabled(disabled) {
     elements.removeWatched.disabled = disabled;
-    elements.removeOld.disabled = disabled;
     elements.removeAll.disabled = disabled;
     elements.exportPlaylist.disabled = disabled;
   }
@@ -109,18 +103,6 @@
   function hideConfirmDialog() {
     elements.confirmAll.classList.add('hidden');
     elements.removeAll.classList.remove('hidden');
-  }
-
-  function showAgeFilter() {
-    elements.ageFilter.classList.remove('hidden');
-    elements.removeOld.classList.add('hidden');
-    elements.ageDays.focus();
-    elements.ageDays.select();
-  }
-
-  function hideAgeFilter() {
-    elements.ageFilter.classList.add('hidden');
-    elements.removeOld.classList.remove('hidden');
   }
 
   // ===== Tab helpers =====
@@ -289,35 +271,6 @@
     }
   });
 
-  // Age-based removal cannot be safe without a trustworthy added date from
-  // YouTube. Keep the control visible, but explain why it won't run.
-  elements.removeOld.addEventListener('click', () => {
-    setStatus('Age-based removal is unavailable because YouTube does not expose reliable added dates. No videos were removed.', 'error');
-  });
-
-  elements.cancelAgeRemove.addEventListener('click', () => {
-    hideAgeFilter();
-  });
-
-  elements.confirmAgeRemove.addEventListener('click', async () => {
-    const days = parseInt(elements.ageDays.value, 10);
-    if (isNaN(days) || days < 1) {
-      setStatus('Please enter a valid number of days', 'error');
-      return;
-    }
-
-    hideAgeFilter();
-    clearStatus();
-    setStatus(`Removing videos older than ${days} days...`, 'info');
-    showStopButton();
-
-    const response = await sendMessage('removeOlderThan', { days });
-    if (!response?.success) {
-      hideStopButton();
-      setStatus(response?.error || 'Failed to start removal', 'error');
-    }
-  });
-
   // Remove all — show confirmation
   elements.removeAll.addEventListener('click', () => {
     showConfirmDialog();
@@ -389,8 +342,6 @@
     if (e.key === 'Escape') {
       if (!elements.confirmAll.classList.contains('hidden')) {
         hideConfirmDialog();
-      } else if (!elements.ageFilter.classList.contains('hidden')) {
-        hideAgeFilter();
       }
     }
   });

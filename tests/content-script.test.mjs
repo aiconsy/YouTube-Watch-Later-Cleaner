@@ -46,10 +46,20 @@ test('content script answers reachability and playlist count from a DOM fixture'
   assert.equal((await request(listeners[0], { action: 'getStats' })).totalVideos, 3);
 });
 
-test('age-based removal refuses to mutate a playlist without reliable dates', async () => {
-  const { listeners, messages } = loadContentScript([{}, {}]);
-  const result = await request(listeners[0], { action: 'removeOlderThan', days: 90 });
-  assert.equal(result.success, false);
-  assert.match(result.error, /no videos were removed/i);
-  assert.equal(messages.at(-1).type, 'error');
+test('age-based removal is not offered or accepted', async () => {
+  const { listeners } = loadContentScript([{}, {}]);
+  let replied = false;
+  listeners[0]({ action: 'removeOlderThan', days: 90 }, {}, (reply) => { replied = Boolean(reply?.success); });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(replied, false);
+  const popup = readFileSync(new URL('../extension/popup.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(popup, /remove-old|age-filter/);
+});
+
+test('every element the popup script needs exists in the popup page', () => {
+  const popup = readFileSync(new URL('../extension/popup.html', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../extension/popup.js', import.meta.url), 'utf8');
+  for (const [, id] of script.matchAll(/getElementById\('([^']+)'\)/g)) {
+    assert.ok(popup.includes(`id="${id}"`), `missing #${id}`);
+  }
 });
