@@ -7,7 +7,6 @@ A Manifest V3 Chrome extension that automates Watch Later playlist actions on Yo
 - **Remove watched videos** — invokes YouTube's native menu action when detected. Menu labels vary by locale and are best-effort.
 - **Remove all videos** — sequential UI-driven removal with confirmation, optional local-storage export, progress and Stop control.
 - **Export playlist data** — saves titles and URLs in `chrome.storage.local`; it does not currently download a JSON file. Export requires the playlist's items to be loaded by the page.
-- **Remove older than N days** — currently unavailable. YouTube's DOM does not expose reliable added dates, and list position is not a safe substitute. The control reports this and removes nothing.
 
 The current release has automated fixture tests and CI, but the extension itself remains dependent on YouTube's changing UI. No claim is made that automated tests validate current YouTube behavior.
 
