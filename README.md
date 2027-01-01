@@ -23,13 +23,15 @@ Use the popup controls on the Watch Later playlist. **Remove All** asks for conf
 
 ## Development and checks
 
-Requires Node.js 20 or newer; no runtime npm dependencies.
+Requires Node.js 24 or newer; no runtime npm dependencies.
 
 ```sh
 npm test
 npm run lint
 npm run build
 ```
+
+`npm run lint` also checks the manifest against the Chrome Web Store limits and Manifest V3 rules: the 45/132 character limits for name and description, no Manifest V2 keys, no unreviewed permission, no `<all_urls>` host permission, https-only content script matches, and no remote code or `unsafe-eval` in the extension policy.
 
 `npm run build` creates `dist/youtube-watch-later-cleaner.zip`, containing the contents of `extension/` at the ZIP root, suitable as a Chrome Web Store upload candidate. Review it and test the unpacked extension manually before submission.
 

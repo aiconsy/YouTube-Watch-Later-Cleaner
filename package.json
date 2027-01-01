@@ -8,5 +8,5 @@
     "lint": "node scripts/lint.mjs",
     "build": "node scripts/package.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=24" }
 }
